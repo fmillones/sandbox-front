@@ -1,1 +1,1 @@
-const API = 'http://localhost:3000'; // cambia por la URL de tu backend en Render
+const API = 'https://sandbox-back-ictn.onrender.com'; // cambia por la URL de tu backend en Render
