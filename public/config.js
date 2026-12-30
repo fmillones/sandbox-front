@@ -1,0 +1,1 @@
+const API = 'http://localhost:3000'; // cambia por la URL de tu backend en Render

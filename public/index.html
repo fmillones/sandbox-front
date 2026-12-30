@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sandbox de pagos</title>
+<style>
+  :root{--bg:#f5f6fb;--card:#fff;--ink:#1c2238;--mut:#7a8199;--line:#e6e9f2;--pri:#5b5bf0;--pri2:#eef0ff;--ok:#12805c;--ko:#d92d20}
+  *{box-sizing:border-box}
+  body{margin:0;font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--ink)}
+  .top{display:flex;gap:10px;align-items:center;padding:12px 20px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+  .logo{font-weight:800;font-size:17px;margin-right:auto;display:flex;gap:8px;align-items:center}
+  .logo i{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,#5b5bf0,#a855f7);display:inline-block}
+  .dot{width:9px;height:9px;border-radius:50%;background:#cbd0e0} .dot.on{background:var(--ok)}
+  input,select,textarea{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff;color:inherit;outline:none}
+  input:focus,select:focus,textarea:focus{border-color:var(--pri);box-shadow:0 0 0 3px #5b5bf01f}
+  .top select{width:auto;min-width:170px}
+  button{background:var(--pri);color:#fff;border:0;border-radius:10px;padding:9px 15px;font:600 13px inherit;cursor:pointer;transition:.15s}
+  button:hover:not(:disabled){filter:brightness(1.08);transform:translateY(-1px)} button:disabled{opacity:.4;cursor:default}
+  .g{background:var(--pri2);color:var(--pri)} .ico{padding:9px 12px}
+  main{display:grid;grid-template-columns:270px minmax(0,1.1fr) minmax(0,1fr);gap:16px;padding:16px 20px;align-items:start}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 2px 10px #1c22380a}
+  .campos{position:sticky;top:66px;max-height:calc(100vh - 86px);overflow:auto}
+  details.gr{margin-top:8px} details.gr summary{cursor:pointer;font-weight:700;font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;padding:6px 0}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:6px}
+  .chip{background:#f1f3fa;color:var(--ink);border:1px solid transparent;padding:4px 9px;border-radius:999px;font:12px ui-monospace,Consolas,monospace}
+  .chip.on{background:var(--pri2);border-color:var(--pri);color:var(--pri)}
+  .bar{display:flex;gap:8px;margin-bottom:10px} .bar select{flex:1}
+  .url{font:12px ui-monospace,monospace;color:var(--mut);margin:0 0 10px;word-break:break-all}
+  textarea{font:12.5px/1.5 ui-monospace,Consolas,monospace;min-height:340px;resize:vertical;background:#fbfbfe}
+  .acc{display:flex;gap:6px;margin-bottom:10px} .acc input{font:12px ui-monospace,monospace;color:var(--mut)}
+  .acts{display:flex;gap:8px;margin-top:10px}
+  .tabs{display:flex;gap:4px;background:#eef0f7;padding:4px;border-radius:12px;margin-bottom:12px}
+  .tabs button{flex:1;background:transparent;color:var(--mut);box-shadow:none}
+  .tabs button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px #0001}
+  .pane{display:none} .pane.on{display:block}
+  pre{background:#0f172a;color:#d8e4ff;padding:12px;border-radius:10px;overflow:auto;max-height:520px;margin:0;white-space:pre-wrap;word-break:break-all;font-size:12px}
+  details.l{border:1px solid var(--line);border-left:4px solid var(--mut);border-radius:10px;margin-bottom:8px;padding:6px 10px}
+  details.l.ok{border-left-color:var(--ok)} details.l.ko{border-left-color:var(--ko)}
+  details.l summary{cursor:pointer;font-weight:600;font-size:13px} details.l pre{margin-top:8px}
+  .vacio{color:var(--mut);text-align:center;padding:24px 0}
+  #formulario{display:flex;justify-content:center}
+  dialog{border:0;border-radius:18px;padding:22px;width:min(420px,92vw);box-shadow:0 20px 60px #1c223855}
+  dialog::backdrop{background:#1c223899} dialog h3{margin:0 0 12px} dialog input{margin-bottom:8px}
+  @media(max-width:1100px){main{grid-template-columns:1fr}.campos{position:static;max-height:300px}}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="logo"><i></i>Sandbox de pagos</div>
+  <span id="dot" class="dot"></span>
+  <select id="tiendas"></select>
+  <button id="abrir" class="g ico" title="Agregar tienda">＋</button>
+  <button id="quitar" class="g ico" title="Quitar tienda">🗑</button>
+</div>
+<main>
+  <aside class="card campos">
+    <input id="buscar" placeholder="Buscar campo…">
+    <div id="arbol"></div>
+  </aside>
+  <section class="card">
+    <div class="bar"><select id="ws"></select></div>
+    <p class="url" id="url"></p>
+    <div class="acc"><input id="auth" readonly placeholder="Authorization"><button id="copiarAuth" class="g ico" title="Copiar">⧉</button></div>
+    <textarea id="body" spellcheck="false"></textarea>
+    <div class="acts">
+      <button id="probar" disabled>Probar llamada</button>
+      <button id="nueva" class="g">Nueva transacción</button>
+    </div>
+  </section>
+  <section class="card">
+    <div class="tabs" id="tabs">
+      <button data-t="resp" class="on">Respuesta</button>
+      <button data-t="form">Formulario</button>
+      <button data-t="log">Log <span id="n"></span></button>
+    </div>
+    <div class="pane on" id="p-resp">
+      <pre id="respuesta">—</pre>
+      <div class="acts"><button id="cargar" disabled>Cargar formulario</button></div>
+    </div>
+    <div class="pane" id="p-form"><div id="formulario"></div></div>
+    <div class="pane" id="p-log">
+      <div class="acts" style="margin:0 0 10px"><button id="limpiar" class="g">Limpiar</button></div>
+      <div id="log"><div class="vacio">Sin pagos todavía</div></div>
+    </div>
+  </section>
+</main>
+<dialog id="dlg">
+  <h3>Nueva tienda</h3>
+  <input id="username" placeholder="ID de tienda" autocomplete="off">
+  <input id="password" type="password" placeholder="Contraseña" autocomplete="off">
+  <input id="publicKey" placeholder="Clave pública" autocomplete="off">
+  <input id="sha256" type="password" placeholder="Clave HMAC-SHA-256" autocomplete="off">
+  <input id="endpoint" placeholder="Endpoint (opcional)" autocomplete="off">
+  <p id="err" style="color:var(--ko);margin:4px 0"></p>
+  <div class="acts"><button id="guardar">Guardar</button><button id="cerrar" class="g">Cancelar</button></div>
+</dialog>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
